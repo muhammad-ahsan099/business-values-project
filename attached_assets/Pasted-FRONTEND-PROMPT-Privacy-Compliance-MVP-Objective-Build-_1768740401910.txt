@@ -1,0 +1,198 @@
+FRONTEND PROMPT — Privacy & Compliance MVP
+Objective
+Build a polished frontend demo for a Privacy & Compliance platform that showcases:
+1. Personal data discovery
+2. Data Subject Request (DSR) automation
+3. Compliance risk visibility
+The demo is not production-connected; it uses mocked but realistic data to clearly communicate product value to non-technical and technical stakeholders.
+
+Global UI Assumptions
+* Web app (desktop-first)
+* Clean, enterprise SaaS look (similar to Vanta / OneTrust / Stripe dashboards)
+* Left sidebar navigation
+* Top bar with organization name and user avatar
+* Mock organization: “Acme Retail GmbH”
+* Logged-in user role: Compliance Admin
+
+Navigation Structure (Left Sidebar)
+* Dashboard
+* Data Inventory
+* Scans
+* DSR Center
+* Risk & Alerts
+* Reports
+* Settings (non-functional in demo)
+
+PAGE 1: Dashboard (Overview)
+Purpose (What we are showing)
+A high-level compliance snapshot answering:
+* “Where is our personal data?”
+* “How risky are we?”
+* “Are we compliant right now?”
+
+Page Layout
+Top KPI Cards (Row of 4)
+Show large numbers with labels:
+1. Personal Data Records
+    * Value: 128,432
+    * Subtitle: “Across 14 data assets”
+2. High-Risk Data Points
+    * Value: 2,418
+    * Subtitle: “Financial & identity data”
+3. Active DSR Requests
+    * Value: 7
+    * Subtitle: “2 nearing deadline”
+4. Open Risk Alerts
+    * Value: 5
+    * Subtitle: “1 critical”
+
+Section: Personal Data Breakdown
+Bar or donut chart
+* Email Addresses – 54,210
+* Phone Numbers – 31,004
+* Names – 28,112
+* IP Addresses – 12,390
+* Payment Identifiers – 716
+Label: “Automatically discovered across connected systems”
+
+Section: Recent Activity (Table)
+Title: “Recent Compliance Activity”
+Time	Event
+2 hours ago	Scan completed on customer_db
+Yesterday	DSR request submitted by john.doe@email.com
+2 days ago	High-risk alert detected in payments_table
+3 days ago	New data source connected: CRM Export
+Section: Risk Highlights
+Simple list with icons:
+* ⚠️ Unencrypted payment data detected
+* ⚠️ DSR request approaching deadline (3 days left)
+* ⚠️ Outdated customer records older than 3 years
+
+Demo Talking Point
+“This dashboard gives compliance teams instant visibility into personal data exposure, risk, and regulatory obligations.”
+
+PAGE 2: Data Inventory
+Purpose
+Show where personal data lives and what kind of data is stored.
+
+Page Layout
+Table: Data Assets
+Asset Name	Type	Records	Personal Data	Risk Level
+customer_db	PostgreSQL	92,000	Email, Name, Phone	Medium
+payments_table	PostgreSQL	14,200	Card Token, IBAN	High
+crm_export_2023.csv	File Upload	8,100	Email, Address	Medium
+support_tickets	MongoDB	4,132	Name, IP	Low
+Clicking a row opens a side panel.
+
+Asset Detail Side Panel (Mock Content)
+Asset: customer_db.customers
+* Rows scanned: 92,000
+* Personal data fields detected:
+    * email (Medium)
+    * full_name (Medium)
+    * phone_number (Medium)
+    * address (Low)
+* Last scanned: 2 hours ago
+Button:
+* View Findings
+
+Demo Talking Point
+“This creates a live data map — no spreadsheets, no guesswork.”
+
+PAGE 3: Scans
+Purpose
+Demonstrate automated data discovery and classification.
+
+Page Layout
+Scan History Table
+Scan ID	Data Source	Status	Findings	Completed
+SCN-1042	customer_db	✅ Completed	87,432	Today
+SCN-1041	payments_table	✅ Completed	2,418	Yesterday
+SCN-1040	crm_export_2023.csv	✅ Completed	8,100	3 days ago
+Scan Detail View (On Click)
+Scan Summary
+* Total rows scanned: 92,000
+* Personal data findings: 87,432
+* High sensitivity: 1,204
+Findings Table (Paginated)
+Field	Type	Sensitivity	Confidence
+email	Email	Medium	0.98
+iban	Bank ID	High	0.94
+full_name	Name	Medium	0.91
+ip_address	IP	Low	0.88
+Demo Talking Point
+“Discovery is continuous and automated — not a one-time audit.”
+
+PAGE 4: DSR Center (Core Demo Page)
+Purpose
+Show end-to-end DSR automation, the strongest GDPR value prop.
+
+Page Layout
+DSR Requests Table
+Request ID	Type	Requester	Status	Deadline
+DSR-221	Access	john.doe@email.com	Ready	3 days
+DSR-220	Deletion	sara.m@email.com	Review Required	12 days
+DSR-219	Access	alex@email.com	Fulfilled	Completed
+DSR Detail Page (Click DSR-221)
+Requester Info
+* Name: John Doe
+* Email: john.doe@email.com
+* Request Type: Data Access
+* Submitted: 5 days ago
+
+Section: Matched Personal Data
+Show confidence-based matches.
+Data Source	Field	Match Type	Confidence	Status
+customer_db	email	Exact	0.98	Approved
+payments_table	email	Exact	0.96	Approved
+support_tickets	name	Fuzzy	0.72	Pending
+Buttons:
+* Approve
+* Reject
+
+Section: Actions
+* Generate Access Report (primary CTA)
+* Simulate Deletion (secondary CTA)
+
+Demo Talking Point
+“What used to take weeks is now handled in minutes — with full auditability.”
+
+PAGE 5: Risk & Alerts
+Purpose
+Show proactive compliance risk detection.
+
+Page Layout
+Alerts Table
+Severity	Alert	Related Asset	Status
+🔴 High	Unencrypted payment identifiers	payments_table	Open
+🟠 Medium	Records older than retention policy	customer_db	Open
+🟡 Low	Low-confidence PII detection	crm_export_2023.csv	Open
+Alert Detail View
+Alert: Unencrypted payment identifiers Severity: High Description: “IBAN values detected without encryption in payments_table.transactions.”
+Recommended Action
+* Encrypt column
+* Restrict access
+* Re-scan after fix
+Button:
+* Mark as Resolved
+
+Demo Talking Point
+“This shifts compliance from reactive to proactive.”
+
+PAGE 6: Reports
+Purpose
+Show regulator-ready outputs.
+
+Page Layout
+Available Reports
+* GDPR Article 30 Record of Processing
+* DSR Fulfillment Report
+* Data Inventory Export
+Each report card has:
+* Description
+* “Download PDF” button (mock)
+* “Download JSON” button (mock)
+
+Final Demo Narrative (What to Say While Showing UI)
+“We automatically discover personal data, map where it lives, assess risk, and fully automate GDPR requests — all from a single interface.”
+
