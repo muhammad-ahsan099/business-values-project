@@ -1,135 +1,303 @@
-
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { alertsData } from "@/lib/mockData";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, ShieldCheck, Lock, RefreshCw, EyeOff } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
+const getSeverityColor = (severity: string) => {
+  switch (severity) {
+    case "Critical":
+      return "text-red-600 bg-red-50 border-red-200";
+    case "High":
+      return "text-orange-600 bg-orange-50 border-orange-200";
+    case "Medium":
+      return "text-yellow-600 bg-yellow-50 border-yellow-200";
+    case "Low":
+      return "text-blue-600 bg-blue-50 border-blue-200";
+    default:
+      return "text-gray-600 bg-gray-50 border-gray-200";
+  }
+};
+
+const getSeverityIcon = (severity: string) => {
+  switch (severity) {
+    case "Critical":
+      return "🔴";
+    case "High":
+      return "🟠";
+    case "Medium":
+      return "🟡";
+    case "Low":
+      return "🔵";
+    default:
+      return "⚪";
+  }
+};
+
 export default function Risks() {
-  const [selectedAlert, setSelectedAlert] = useState<typeof alertsData[0] | null>(null);
+  const [selectedAlert, setSelectedAlert] = useState<
+    (typeof alertsData)[0] | null
+  >(null);
 
   return (
     <DashboardLayout title="Risk & Alerts">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 shadow-sm">
-          <CardHeader>
-            <CardTitle>Active Risk Alerts</CardTitle>
-            <CardDescription>Proactive compliance monitoring alerts</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Severity</TableHead>
-                  <TableHead>Alert</TableHead>
-                  <TableHead>Related Asset</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {alertsData.map((alert) => (
-                  <TableRow 
-                    key={alert.id} 
-                    className={cn(
-                      "cursor-pointer hover:bg-muted/50",
-                      selectedAlert?.id === alert.id && "bg-muted/50"
-                    )}
-                    onClick={() => setSelectedAlert(alert)}
-                  >
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <div className={cn(
-                          "h-2.5 w-2.5 rounded-full",
-                          alert.severity === "High" ? "bg-destructive" :
-                          alert.severity === "Medium" ? "bg-orange-500" : "bg-yellow-500"
-                        )} />
-                        {alert.severity}
-                      </div>
-                    </TableCell>
-                    <TableCell className="font-medium">{alert.alert}</TableCell>
-                    <TableCell className="font-mono text-sm text-muted-foreground">{alert.asset}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{alert.status}</Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+      <div className="space-y-6">
+        {/* Header */}
+        <div>
+          <h2 className="text-2xl font-bold">🚨 Open Risk Alerts</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Dashboard View — Proactive compliance monitoring
+          </p>
+        </div>
 
-        <div className="lg:col-span-1">
-          {selectedAlert ? (
-            <Card className={cn(
-              "shadow-sm border-l-4 h-fit sticky top-6",
-              selectedAlert.severity === "High" ? "border-l-destructive" :
-              selectedAlert.severity === "Medium" ? "border-l-orange-500" : "border-l-yellow-500"
-            )}>
+        {/* Alerts Grid */}
+        {!selectedAlert ? (
+          <div className="space-y-4">
+            {alertsData.map((alert) => (
+              <Card
+                key={alert.id}
+                className={cn(
+                  "cursor-pointer hover:shadow-md transition-shadow border-l-4",
+                  alert.severity === "Critical" && "border-l-red-500",
+                  alert.severity === "High" && "border-l-orange-500",
+                  alert.severity === "Medium" && "border-l-yellow-500",
+                  alert.severity === "Low" && "border-l-blue-500",
+                )}
+                onClick={() => setSelectedAlert(alert)}
+              >
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-lg">
+                          {getSeverityIcon(alert.severity)}
+                        </span>
+                        <Badge
+                          className={cn(
+                            "font-semibold",
+                            getSeverityColor(alert.severity),
+                          )}
+                        >
+                          [{alert.severity.toUpperCase()}]
+                        </Badge>
+                        <span className="font-bold text-lg">{alert.alert}</span>
+                      </div>
+                      <div className="space-y-1 text-sm mt-3">
+                        <p>{alert.description}</p>
+                        {alert.gdprReference && (
+                          <p className="text-muted-foreground">
+                            ⚠ {alert.gdprReference}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0 ml-4" />
+                  </div>
+                </CardHeader>
+                <CardFooter className="pt-3 border-t">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedAlert(alert);
+                    }}
+                  >
+                    View details
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          // Expanded Detail View
+          <div className="space-y-4">
+            <Button
+              variant="ghost"
+              onClick={() => setSelectedAlert(null)}
+              className="mb-2"
+            >
+              ← Back to all alerts
+            </Button>
+
+            <Card
+              className={cn(
+                "border-l-4",
+                selectedAlert.severity === "Critical" && "border-l-red-500",
+                selectedAlert.severity === "High" && "border-l-orange-500",
+                selectedAlert.severity === "Medium" && "border-l-yellow-500",
+                selectedAlert.severity === "Low" && "border-l-blue-500",
+              )}
+            >
               <CardHeader>
                 <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className={cn(
-                    "h-5 w-5",
-                    selectedAlert.severity === "High" ? "text-destructive" :
-                    selectedAlert.severity === "Medium" ? "text-orange-500" : "text-yellow-500"
-                  )} />
-                  <span className="font-semibold text-sm uppercase tracking-wide">
-                    {selectedAlert.severity} Severity
+                  <span className="text-2xl">
+                    {getSeverityIcon(selectedAlert.severity)}
                   </span>
+                  <CardTitle className="text-2xl">
+                    {selectedAlert.alert} — Details
+                  </CardTitle>
                 </div>
-                <CardTitle className="text-lg leading-tight">{selectedAlert.alert}</CardTitle>
               </CardHeader>
+
               <CardContent className="space-y-6">
-                <div className="p-4 bg-muted/50 rounded-lg text-sm">
-                  {selectedAlert.description}
+                {/* Details Section */}
+                <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+                  {selectedAlert.asset && (
+                    <div>
+                      <span className="font-medium">Affected system:</span>{" "}
+                      <span className="font-mono text-sm">
+                        {selectedAlert.asset}
+                      </span>
+                    </div>
+                  )}
+                  {selectedAlert.recordsImpacted && (
+                    <div>
+                      <span className="font-medium">Records impacted:</span>{" "}
+                      {selectedAlert.recordsImpacted}
+                    </div>
+                  )}
+                  {selectedAlert.policyReference && (
+                    <div>
+                      <span className="font-medium">Policy reference:</span>{" "}
+                      {selectedAlert.policyReference}
+                    </div>
+                  )}
+                  {selectedAlert.affectedField && (
+                    <div>
+                      <span className="font-medium">Sensitive field:</span>{" "}
+                      <span className="font-mono text-sm">
+                        {selectedAlert.affectedField}
+                      </span>
+                    </div>
+                  )}
+                  {selectedAlert.vendor && (
+                    <div>
+                      <span className="font-medium">Vendor:</span>{" "}
+                      {selectedAlert.vendor}
+                    </div>
+                  )}
+                  {selectedAlert.vendorLocation && (
+                    <div>
+                      <span className="font-medium">Vendor location:</span>{" "}
+                      {selectedAlert.vendorLocation}
+                    </div>
+                  )}
+                  {selectedAlert.dataCategories && (
+                    <div>
+                      <span className="font-medium">Data categories:</span>{" "}
+                      {selectedAlert.dataCategories}
+                    </div>
+                  )}
+                  {selectedAlert.processingRole && (
+                    <div>
+                      <span className="font-medium">Processing role:</span>{" "}
+                      {selectedAlert.processingRole}
+                    </div>
+                  )}
+                  {selectedAlert.dpaStatus && (
+                    <div>
+                      <span className="font-medium">DPA status:</span>{" "}
+                      <Badge variant="destructive">
+                        {selectedAlert.dpaStatus}
+                      </Badge>
+                    </div>
+                  )}
+                  {selectedAlert.lastUpdate && (
+                    <div>
+                      <span className="font-medium">Last contract update:</span>{" "}
+                      {selectedAlert.lastUpdate}
+                    </div>
+                  )}
                 </div>
 
-                <div className="space-y-3">
-                  <h4 className="font-medium text-sm text-muted-foreground">Recommended Actions</h4>
-                  <div className="space-y-2">
-                    <Button variant="outline" className="w-full justify-start gap-2 h-auto py-3">
-                      <Lock className="h-4 w-4 text-primary" />
-                      <div className="flex flex-col items-start">
-                        <span>Encrypt Column</span>
-                        <span className="text-xs text-muted-foreground font-normal">Apply AES-256 encryption</span>
-                      </div>
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2 h-auto py-3">
-                      <EyeOff className="h-4 w-4 text-primary" />
-                      <div className="flex flex-col items-start">
-                        <span>Restrict Access</span>
-                        <span className="text-xs text-muted-foreground font-normal">Update IAM policies</span>
-                      </div>
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start gap-2 h-auto py-3">
-                      <RefreshCw className="h-4 w-4 text-primary" />
-                      <div className="flex flex-col items-start">
-                        <span>Re-scan after fix</span>
-                        <span className="text-xs text-muted-foreground font-normal">Verify remediation</span>
-                      </div>
-                    </Button>
-                  </div>
+                {/* Issue Description */}
+                <div className="space-y-2">
+                  <h4 className="font-semibold">Detected issue:</h4>
+                  <p className="text-sm leading-relaxed">
+                    {selectedAlert.description}
+                  </p>
                 </div>
+
+                {/* GDPR Reference */}
+                {selectedAlert.gdprReference && (
+                  <div className="space-y-2">
+                    <h4 className="font-semibold">GDPR reference:</h4>
+                    <p className="text-sm text-muted-foreground">
+                      {selectedAlert.gdprReference}
+                    </p>
+                  </div>
+                )}
+
+                {/* Risk Level */}
+                <div className="space-y-2">
+                  <h4 className="font-semibold">
+                    Risk level:{" "}
+                    <Badge className={getSeverityColor(selectedAlert.severity)}>
+                      {selectedAlert.severity}
+                    </Badge>
+                  </h4>
+                  {selectedAlert.severity === "Critical" && (
+                    <p className="text-sm text-muted-foreground">
+                      Failure to remediate may result in regulatory exposure
+                      during audit or complaint review.
+                    </p>
+                  )}
+                  {selectedAlert.severity === "High" && (
+                    <p className="text-sm text-muted-foreground">
+                      Exposure increases risk of unauthorized access and
+                      reportable data breach.
+                    </p>
+                  )}
+                </div>
+
+                {/* Recommended Actions */}
+                {selectedAlert.actions && selectedAlert.actions.length > 0 && (
+                  <div className="space-y-3">
+                    <h4 className="font-semibold">Recommended actions:</h4>
+                    <ul className="space-y-2 ml-6">
+                      {selectedAlert.actions.map((action, idx) => (
+                        <li key={idx} className="list-disc text-sm">
+                          <span className="font-medium">{action.label}</span>
+                          {action.description && (
+                            <span className="text-muted-foreground">
+                              {" "}
+                              — {action.description}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </CardContent>
-              <CardFooter>
-                <Button className="w-full gap-2">
-                  <ShieldCheck className="h-4 w-4" />
-                  Mark as Resolved
-                </Button>
+
+              {/* Action Buttons */}
+              <CardFooter className="border-t pt-6 flex gap-3">
+                {selectedAlert.buttons &&
+                  selectedAlert.buttons.map((button, idx) => (
+                    <Button
+                      key={idx}
+                      variant={button.variant as "default" | "outline"}
+                      className="flex-1"
+                    >
+                      {button.label}
+                    </Button>
+                  ))}
               </CardFooter>
             </Card>
-          ) : (
-             <div className="h-full flex items-center justify-center p-8 text-center text-muted-foreground bg-muted/20 rounded-lg border-2 border-dashed border-muted">
-               <div className="space-y-2">
-                 <AlertTriangle className="h-8 w-8 mx-auto opacity-50" />
-                 <p>Select an alert to view remediation details</p>
-               </div>
-             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );
